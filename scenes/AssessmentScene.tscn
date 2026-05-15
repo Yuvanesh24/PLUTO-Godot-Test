@@ -1,0 +1,307 @@
+[gd_scene format=3 uid="uid://7uywka4104cp"]
+
+[ext_resource type="Script" uid="uid://ccs7kolkjeg36" path="res://scripts/assessment_scene.gd" id="1_3q2po"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3q2po"]
+bg_color = Color(0.90588236, 0.29803923, 0.23529412, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="AssessmentScene" type="Control" unique_id=125083249]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_3q2po")
+
+[node name="BGColor" type="ColorRect" parent="." unique_id=96149233]
+layout_mode = 0
+offset_right = 805.0
+offset_bottom = 600.0
+color = Color(0.26839805, 0.26839802, 0.26839802, 1)
+
+[node name="HeaderPanel" type="Panel" parent="." unique_id=1715483422]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 19.0
+offset_right = 462.0
+offset_bottom = 135.0
+
+[node name="TitleLabel" type="Label" parent="HeaderPanel" unique_id=217979142]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 18.0
+offset_right = 304.0
+offset_bottom = 41.0
+text = "Assessment – Range of Motion"
+
+[node name="MechLabel" type="Label" parent="HeaderPanel" unique_id=2071568100]
+layout_mode = 0
+offset_left = 93.0
+offset_top = 50.0
+offset_right = 304.0
+offset_bottom = 73.0
+text = "WRIST FLEXION EXTENSION"
+
+[node name="ExitButton" type="Button" parent="HeaderPanel" unique_id=1798912227]
+layout_mode = 0
+offset_left = 618.0
+offset_top = 20.0
+offset_right = 677.0
+offset_bottom = 51.0
+text = "Exit"
+
+[node name="AromPanel" type="Panel" parent="." unique_id=1641066457]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 213.0
+offset_right = 395.0
+offset_bottom = 475.0
+
+[node name="AromTitle" type="Label" parent="AromPanel" unique_id=1361646677]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 15.0
+offset_right = 279.0
+offset_bottom = 43.0
+theme_override_font_sizes/font_size = 20
+text = "ACTIVE RANGE OF MOTION"
+
+[node name="AromSubLabel" type="Label" parent="AromPanel" unique_id=670650518]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 49.0
+offset_right = 290.0
+offset_bottom = 72.0
+text = "Please make voluntary movements"
+
+[node name="SliderContainer" type="Control" parent="AromPanel" unique_id=1942175377]
+anchors_preset = 0
+offset_left = -3.0
+offset_top = -5.0
+offset_right = 379.0
+offset_bottom = 140.0
+
+[node name="SliderTrack" type="Panel" parent="AromPanel/SliderContainer" unique_id=1614123548]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 95.0
+offset_right = 344.0
+offset_bottom = 109.0
+
+[node name="MinCursor" type="Panel" parent="AromPanel/SliderContainer" unique_id=1146874548]
+layout_mode = 0
+offset_left = 153.0
+offset_top = 89.0
+offset_right = 169.0
+offset_bottom = 114.0
+
+[node name="MaxCursor" type="Panel" parent="AromPanel/SliderContainer" unique_id=1777862038]
+layout_mode = 0
+offset_left = 172.0
+offset_top = 89.0
+offset_right = 187.0
+offset_bottom = 114.0
+
+[node name="CurrentCursor" type="Panel" parent="AromPanel/SliderContainer" unique_id=2074637848]
+layout_mode = 0
+offset_left = 164.0
+offset_top = 96.0
+offset_right = 177.0
+offset_bottom = 109.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3q2po")
+
+[node name="LeftLabel" type="Label" parent="AromPanel" unique_id=113060840]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 114.0
+offset_right = 59.0
+offset_bottom = 138.0
+text = "Flexion"
+
+[node name="CenterLabel" type="Label" parent="AromPanel" unique_id=1610057442]
+layout_mode = 0
+offset_left = 139.0
+offset_top = 114.0
+offset_right = 195.0
+offset_bottom = 137.0
+text = "Closed"
+
+[node name="RightLabel" type="Label" parent="AromPanel" unique_id=1438497542]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 114.0
+offset_right = 358.0
+offset_bottom = 137.0
+text = "Extension"
+
+[node name="AngleLabel" type="Label" parent="AromPanel" unique_id=740449730]
+layout_mode = 0
+offset_left = 143.0
+offset_top = 153.0
+offset_right = 187.0
+offset_bottom = 176.0
+text = "Angle"
+
+[node name="StatusLabel" type="Label" parent="AromPanel" unique_id=898480443]
+layout_mode = 0
+offset_left = 137.0
+offset_top = 200.0
+offset_right = 187.0
+offset_bottom = 223.0
+text = "Status"
+
+[node name="StartButton" type="Button" parent="AromPanel" unique_id=1185815589]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 154.0
+offset_right = 87.0
+offset_bottom = 185.0
+text = "Start"
+
+[node name="NextButton" type="Button" parent="AromPanel" unique_id=1701442711]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 153.0
+offset_right = 324.0
+offset_bottom = 184.0
+text = "Finish"
+
+[node name="PrevAromLabel" type="Label" parent="AromPanel" unique_id=918185045]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 286.0
+offset_right = 80.0
+offset_bottom = 309.0
+text = "PrevArom"
+
+[node name="PromPanel" type="Panel" parent="." unique_id=2075633618]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 214.0
+offset_right = 791.0
+offset_bottom = 474.0
+
+[node name="PromTitle" type="Label" parent="PromPanel" unique_id=387476539]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 8.0
+offset_right = 229.0
+offset_bottom = 34.0
+text = "PASSIVE RANGE OF MOTION"
+
+[node name="PromSubLabel" type="Label" parent="PromPanel" unique_id=1079888494]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 37.0
+offset_right = 364.0
+offset_bottom = 60.0
+
+[node name="SliderContainer" type="Control" parent="PromPanel" unique_id=1701920226]
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 44.0
+offset_right = 375.0
+offset_bottom = 129.0
+
+[node name="SliderTrack" type="Panel" parent="PromPanel/SliderContainer" unique_id=1155364831]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 53.0
+offset_right = 375.0
+offset_bottom = 69.0
+
+[node name="MinCursor" type="Panel" parent="PromPanel/SliderContainer" unique_id=1232522111]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 46.0
+offset_right = 171.0
+offset_bottom = 73.0
+
+[node name="MaxCursor" type="Panel" parent="PromPanel/SliderContainer" unique_id=595187786]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 46.0
+offset_right = 196.0
+offset_bottom = 73.0
+
+[node name="CurrentCursor" type="Panel" parent="PromPanel/SliderContainer" unique_id=1960593199]
+layout_mode = 0
+offset_left = 167.0
+offset_top = 54.0
+offset_right = 180.0
+offset_bottom = 67.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3q2po")
+
+[node name="LeftLabel" type="Label" parent="PromPanel" unique_id=1148405872]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 120.0
+offset_right = 67.0
+offset_bottom = 148.0
+text = "Flexion"
+
+[node name="CenterLabel" type="Label" parent="PromPanel" unique_id=1451742962]
+layout_mode = 0
+offset_left = 153.0
+offset_top = 118.0
+offset_right = 205.0
+offset_bottom = 141.0
+text = "Closed"
+
+[node name="RightLabel" type="Label" parent="PromPanel" unique_id=2129716923]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 117.0
+offset_right = 386.0
+offset_bottom = 140.0
+text = "Extension"
+
+[node name="AngleLabel" type="Label" parent="PromPanel" unique_id=2043605458]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 160.0
+offset_right = 202.0
+offset_bottom = 183.0
+text = "Angle"
+
+[node name="StatusLabel" type="Label" parent="PromPanel" unique_id=2068719201]
+layout_mode = 0
+offset_left = 154.0
+offset_top = 215.0
+offset_right = 203.0
+offset_bottom = 238.0
+text = "Status"
+
+[node name="StartButton" type="Button" parent="PromPanel" unique_id=2123437333]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 150.0
+offset_right = 103.0
+offset_bottom = 181.0
+text = "Start"
+
+[node name="NextButton" type="Button" parent="PromPanel" unique_id=1886595500]
+layout_mode = 0
+offset_left = 279.0
+offset_top = 150.0
+offset_right = 345.0
+offset_bottom = 181.0
+text = "Finish"
+
+[node name="BottomButtons" type="HBoxContainer" parent="." unique_id=839398573]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 488.0
+offset_right = 228.0
+offset_bottom = 528.0
+
+[node name="RedoAromButton" type="Button" parent="BottomButtons" unique_id=1583381634]
+layout_mode = 2
+text = "Redo"
+
+[node name="ChangeMechButton" type="Button" parent="BottomButtons" unique_id=175785845]
+layout_mode = 2
+text = "Change mech"

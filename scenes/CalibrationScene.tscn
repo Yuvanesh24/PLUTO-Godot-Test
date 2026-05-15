@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://clio4gxq03md2"]
+
+[ext_resource type="Script" uid="uid://drxnjew7bgub5" path="res://scripts/calibration_scene.gd" id="1_t0c77"]
+
+[node name="CalibrationScene" type="Control" unique_id=603495132]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -2.0
+offset_right = 790.0
+offset_bottom = 594.0
+script = ExtResource("1_t0c77")
+
+[node name="BGColor" type="ColorRect" parent="." unique_id=66682615]
+layout_mode = 0
+offset_left = -5.0
+offset_top = 1.0
+offset_right = 791.0
+offset_bottom = 597.0
+color = Color(1, 0.81518656, 0.674258, 1)
+
+[node name="HeaderPanel" type="Panel" parent="." unique_id=2006771541]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 51.0
+offset_right = 302.0
+offset_bottom = 106.0
+
+[node name="TitleLabel" type="Label" parent="HeaderPanel" unique_id=1259309177]
+layout_mode = 0
+offset_left = 33.0
+offset_top = 6.0
+offset_right = 229.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 30
+text = "CALIBRATION"
+
+[node name="BackButton" type="Button" parent="HeaderPanel" unique_id=2125436837]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 464.0
+offset_right = 420.0
+offset_bottom = 507.0
+text = "Mechanism"
+
+[node name="MechLabel" type="Label" parent="." unique_id=828822220]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 130.0
+offset_right = 202.0
+offset_bottom = 160.0
+
+[node name="InstructionLabel" type="Label" parent="." unique_id=2002052392]
+layout_mode = 0
+offset_left = 141.0
+offset_top = 208.0
+offset_right = 691.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.0026177876, 0.0026177883, 0.0026177873, 1)
+theme_override_font_sizes/font_size = 30
+text = "Press the Pluto button to Calibrate"
+
+[node name="AngleLabel" type="Label" parent="." unique_id=2054900269]
+layout_mode = 0
+offset_left = 345.0
+offset_top = 284.0
+offset_right = 398.0
+offset_bottom = 307.0
+text = "Angle"

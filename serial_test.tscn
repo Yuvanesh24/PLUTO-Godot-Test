@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bserialtest"]
+
+[ext_resource type="Script" uid="uid://chc1fdiscdw15" path="res://SerialTest.gd" id="1_SerialTest"]
+
+[node name="SerialTest" type="Node" unique_id=1719226364]
+script = ExtResource("1_SerialTest")
+
+[node name="StatusLabel" type="Label" parent="." unique_id=377069639]
+offset_left = 92.0
+offset_top = 31.0
+offset_right = 692.0
+offset_bottom = 111.0
+text = "Status: Not connected"
+horizontal_alignment = 1
+
+[node name="DataLabel" type="Label" parent="." unique_id=1947959716]
+offset_left = 73.0
+offset_top = 114.0
+offset_right = 673.0
+offset_bottom = 314.0
+text = "Data will appear here..."
+horizontal_alignment = 1
+
+[node name="ConnectButton" type="Button" parent="." unique_id=1428716965]
+offset_left = 143.0
+offset_top = 332.0
+offset_right = 343.0
+offset_bottom = 382.0
+text = "Connect to PLUTO"
+
+[node name="StartStreamButton" type="Button" parent="." unique_id=1582264926]
+offset_left = 403.0
+offset_top = 331.0
+offset_right = 603.0
+offset_bottom = 381.0
+text = "Start Sensor Stream"
+
+[node name="HeartbeatTimer" type="Timer" parent="." unique_id=2059661690]
+wait_time = 0.5
+
+[connection signal="pressed" from="ConnectButton" to="." method="_on_connect_pressed"]
+[connection signal="pressed" from="StartStreamButton" to="." method="_on_stream_pressed"]
+[connection signal="timeout" from="HeartbeatTimer" to="." method="_send_heartbeat"]

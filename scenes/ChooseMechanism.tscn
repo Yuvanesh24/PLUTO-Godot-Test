@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://bo3t1nnb4eyp1"]
+
+[ext_resource type="Script" uid="uid://bemjp706fgwl1" path="res://scripts/choose_mechanism_scene.gd" id="1_nk2ty"]
+
+[node name="ChooseMechanismScene" type="Control" unique_id=1380763505]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 810.0
+offset_bottom = 606.0
+script = ExtResource("1_nk2ty")
+
+[node name="BGColor" type="ColorRect" parent="." unique_id=1480565025]
+layout_mode = 0
+offset_right = 807.0
+offset_bottom = 605.0
+color = Color(0.52150494, 0.43790874, 0.29459876, 1)
+
+[node name="HeaderPanel" type="Panel" parent="." unique_id=1153194495]
+layout_mode = 0
+offset_left = 186.0
+offset_top = 142.0
+offset_right = 628.0
+offset_bottom = 200.0
+
+[node name="TitleLabel" type="Label" parent="HeaderPanel" unique_id=1565763089]
+layout_mode = 0
+offset_right = 420.0
+offset_bottom = 55.0
+theme_override_font_sizes/font_size = 40
+text = " CHOOSE MECHANISM"
+
+[node name="MechGrid" type="GridContainer" parent="." unique_id=646683858]
+layout_mode = 0
+offset_left = 357.0
+offset_top = 274.0
+offset_right = 414.0
+offset_bottom = 480.0
+
+[node name="WFE" type="Button" parent="MechGrid" unique_id=1565209693]
+layout_mode = 2
+text = "WFE"
+
+[node name="WURD" type="Button" parent="MechGrid" unique_id=1728376611]
+layout_mode = 2
+text = "WURD"
+
+[node name="FPS" type="Button" parent="MechGrid" unique_id=1311221422]
+layout_mode = 2
+text = "FPS"
+
+[node name="HOC" type="Button" parent="MechGrid" unique_id=1567395338]
+layout_mode = 2
+text = "HOC"
+
+[node name="FME1" type="Button" parent="MechGrid" unique_id=1597338279]
+layout_mode = 2
+text = "FME1"
+
+[node name="FME2" type="Button" parent="MechGrid" unique_id=2134509835]
+layout_mode = 2
+text = "FME2"
