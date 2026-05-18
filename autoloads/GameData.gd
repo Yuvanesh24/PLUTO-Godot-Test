@@ -26,7 +26,8 @@ var is_rom_assessed: bool = false
 var assist_bound: float = 0.5   # 0.0 = no assist, 1.0 = full assist
 var assist_dir: int     = 0     # -1, 0, or 1
 var is_assist_set: bool = false
-
+var aprom_min: float = 0.0
+var aprom_max: float = 0.0
 # ── HOC helper ──────────────────────────────────────────────────────
 func hoc_to_cm(angle: float) -> float:
     return HOC_SCALE * abs(angle)

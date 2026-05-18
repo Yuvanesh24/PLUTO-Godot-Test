@@ -45,11 +45,11 @@ const DIRECTION_TEXT = [
     ["",           ""],
 ]
 
-# ── AROM state machine ─────────────────────────────────────────────────
-enum AromState { INIT, MOVE_TO_EXTREME, ASSESS, AROM_LOCKED }
-var _arom_state: AromState = AromState.INIT
+# ── AROM states — simplified to match Unity exactly ────────────────────
+enum AromState { WAITING, ASSESS }
+var _arom_state: AromState = AromState.WAITING
 
-# ── PROM state machine ─────────────────────────────────────────────────
+# ── PROM states ────────────────────────────────────────────────────────
 enum PromState { INIT, ASSESS }
 var _prom_state: PromState = PromState.INIT
 
@@ -61,24 +61,18 @@ var _prom_selected: bool = false
 var _ang_limit:         float = 78.0
 var _is_button_pressed: bool  = false
 
-const MIN_AROM_RANGE:          float = 5.0
-const EXTREME_POINT_THRESHOLD: float = 2.0
-const THRESHOLD_MIN:           float = 5.0
-const THRESHOLD_MAX:           float = 15.0
-const THRESHOLD_PERCENT:       float = 0.15
+const MIN_AROM_RANGE:    float = 5.0
+const THRESHOLD_MIN:     float = 5.0
+const THRESHOLD_MAX:     float = 15.0
+const THRESHOLD_PERCENT: float = 0.15
 
 # ── AROM tracking ─────────────────────────────────────────────────────
-var _arom_tmin:          float = 0.0
-var _arom_tmax:          float = 0.0
-var _arom_last_angle:    float = 0.0
-var _forward_limit:      float = 0.0
-var _backward_limit:     float = 0.0
-var _dir_threshold:      float = 2.0
-var _arom_confirmed:     bool  = false
-var _post_fwd_reversals: int   = 0
-var _post_bwd_reversals: int   = 0
-var _locked_min:         float = 0.0
-var _locked_max:         float = 0.0
+var _arom_tmin:      float = 0.0
+var _arom_tmax:      float = 0.0
+var _arom_last_angle: float = 0.0
+var _forward_limit:  float = 0.0
+var _backward_limit: float = 0.0
+var _dir_threshold:  float = 2.0
 
 # ── PROM tracking ─────────────────────────────────────────────────────
 var _prom_tmin:       float = 0.0
@@ -115,24 +109,33 @@ func _ready() -> void:
 
     mech_label.text = _get_mech_display_name()
 
+# ── Process — smooth cursor updates every frame ────────────────────────
+func _process(_delta: float) -> void:
+    if not is_node_ready():
+        return
+    var angle = PlutoComm.angle
+    arom_angle_label.text = "%.1f" % angle
+    prom_angle_label.text = "%.1f" % angle
+    _update_curr_cursor(angle)
+    if _arom_state == AromState.ASSESS:
+        _update_arom_cursors(_arom_tmin, _arom_tmax)
+    if _prom_state == PromState.ASSESS:
+        _update_prom_cursors(_prom_tmin, _prom_tmax)
+
 # ── Panel selection ────────────────────────────────────────────────────
 func _select_arom() -> void:
-    _arom_selected      = true
-    _prom_selected      = false
-    _arom_state         = AromState.INIT
-    _arom_confirmed     = false
-    _arom_tmin          = PlutoComm.angle
-    _arom_tmax          = PlutoComm.angle
-    _forward_limit      = PlutoComm.angle
-    _backward_limit     = PlutoComm.angle
-    _post_fwd_reversals = 0
-    _post_bwd_reversals = 0
-    _prom_run_once      = false
+    _arom_selected   = true
+    _prom_selected   = false
+    _arom_state      = AromState.WAITING
+    _arom_tmin       = PlutoComm.angle
+    _arom_tmax       = PlutoComm.angle
+    _forward_limit   = PlutoComm.angle
+    _backward_limit  = PlutoComm.angle
+    _prom_run_once   = false
 
-    # START button hidden — Unity uses Pluto button to start
-    arom_start_btn.visible   = false
+    # START button visible — matches Unity isSelected=false state
+    arom_start_btn.visible   = true
     arom_next_btn.visible    = false
-    # CurrentCursor always visible when selected — matches Unity
     arom_curr_cursor.visible = true
 
     prom_start_btn.visible   = false
@@ -140,7 +143,7 @@ func _select_arom() -> void:
     prom_curr_cursor.visible = false
 
     arom_status.modulate = Color.WHITE
-    # Show immediately on load — matches Unity INIT relaxText
+    # Matches Unity INIT relaxText — shows prev PROM + instruction
     arom_status.text = (
 		"Prev PROM: %d : %d (%d°)\n\nPress PLUTO button to start"
         % [int(GameData.prom_min), int(GameData.prom_max),
@@ -163,10 +166,9 @@ func _select_prom() -> void:
     _prom_tmin       = 0.0
     _prom_tmax       = 0.0
 
-    # PROM — Unity hides startButton, uses Pluto button only
     prom_start_btn.visible   = false
     prom_next_btn.visible    = false
-    prom_curr_cursor.visible = false
+    prom_curr_cursor.visible = true
     prom_status.modulate     = Color.WHITE
     prom_status.text = (
 		"Prev PROM: %d : %d (%d°)\n\nPress PLUTO button to start"
@@ -174,13 +176,8 @@ func _select_prom() -> void:
         int(GameData.prom_max - GameData.prom_min)]
     )
 
-# ── Data callback ──────────────────────────────────────────────────────
+# ── Data callback — only state machine logic ───────────────────────────
 func _on_data() -> void:
-    var angle = PlutoComm.angle
-    arom_angle_label.text = "%.1f" % angle
-    prom_angle_label.text = "%.1f" % angle
-    _update_curr_cursor(angle)
-
     if _arom_selected:
         _run_arom_state_machine()
     elif _prom_selected:
@@ -189,114 +186,38 @@ func _on_data() -> void:
 func _on_pluto_button() -> void:
     _is_button_pressed = true
 
-# ── AROM state machine ─────────────────────────────────────────────────
+# ── AROM state machine — matches Unity exactly ─────────────────────────
 func _run_arom_state_machine() -> void:
-    # Always visible when selected — matches Unity CurrPositioncursor.SetActive(true)
-    arom_curr_cursor.visible = true
-
     match _arom_state:
-        AromState.INIT:
-            arom_start_btn.visible = false
-            arom_next_btn.visible  = false
-            # Matches Unity INIT relaxText exactly
+        AromState.WAITING:
+            # isSelected = false in Unity — START button visible
+            # Pluto button press → start assessment (same as INIT state in Unity)
+            arom_curr_cursor.visible = true
             arom_status.text = (
 				"Prev PROM: %d : %d (%d°)\n\nPress PLUTO button to start"
                 % [int(GameData.prom_min), int(GameData.prom_max),
                 int(GameData.prom_max - GameData.prom_min)]
             )
             if _is_button_pressed:
-                _arom_state        = AromState.MOVE_TO_EXTREME
-                _arom_last_angle   = PlutoComm.angle
-                _is_button_pressed = false
-
-        AromState.MOVE_TO_EXTREME:
-            arom_start_btn.visible = false
-            arom_next_btn.visible  = false
-            var current = PlutoComm.angle
-            # Matches Unity MOVE_TO_EXTREME relaxText exactly
-            arom_status.text = (
-				"Move to one extreme point\nCurrent: %.1f°\nThen press PLUTO button"
-                % current
-            )
-            if _is_button_pressed:
-                if abs(current - _arom_last_angle) >= EXTREME_POINT_THRESHOLD or _arom_last_angle != 0:
-                    _arom_state         = AromState.ASSESS
-                    _arom_tmin          = current
-                    _arom_tmax          = current
-                    _forward_limit      = current
-                    _backward_limit     = current
-                    _arom_last_angle    = current
-                    _post_fwd_reversals = 0
-                    _post_bwd_reversals = 0
-                else:
-                    arom_status.text = (
-                        "Please move to an extreme point first\nCurrent: %.1f°" % current
-                    )
+                _start_arom_assessment()
                 _is_button_pressed = false
 
         AromState.ASSESS:
+            # isSelected = true in Unity — tracking active
+            arom_curr_cursor.visible = true
             _track_arom()
             _arom_tmin = _backward_limit
             _arom_tmax = _forward_limit
             arom_start_btn.visible = false
-            arom_next_btn.visible  = false
+            arom_next_btn.visible  = true  # FINISH button visible during assess
             # Matches Unity ASSESS relaxText exactly
             arom_status.text = (
 				"Exploring AROM\nMin: %.1f° | Max: %.1f°\nRange: %.1f°\nPress PLUTO button to confirm"
                 % [_arom_tmin, _arom_tmax, _arom_tmax - _arom_tmin]
             )
-            _update_arom_cursors(_arom_tmin, _arom_tmax)
+            # Pluto button → save AROM → go to PROM
             if _is_button_pressed:
-                var arom_range = _arom_tmax - _arom_tmin
-                if abs(arom_range) < MIN_AROM_RANGE:
-                    # Range too small — skip confirmation go directly to PROM
-                    _on_arom_next_click()
-                else:
-                    _arom_state     = AromState.AROM_LOCKED
-                    _arom_confirmed = true
-                    # Reset and lock points when entering AROM_LOCKED
-                    _post_fwd_reversals = 0
-                    _post_bwd_reversals = 0
-                    _locked_min = _arom_tmin
-                    _locked_max = _arom_tmax
-                _is_button_pressed = false
-
-        AromState.AROM_LOCKED:
-            arom_start_btn.visible = false
-            arom_next_btn.visible  = false
-            _track_post_confirm(_arom_tmin, _arom_tmax)
-            var both = (_post_fwd_reversals >= 1 and _post_bwd_reversals >= 1)
-
-            if both:
-                # Green — matches Unity green color
-                arom_status.modulate = Color(0.2, 0.8, 0.3)
-                arom_status.text = (
-					"AROM Confirmed!\nMin: %.1f° | Max: %.1f°\nRange: %.1f°\n\nPress PLUTO button to proceed"
-                    % [_arom_tmin, _arom_tmax, _arom_tmax - _arom_tmin]
-                )
-            else:
-                # Orange — matches Unity orange color
-                arom_status.modulate = Color(1.0, 0.65, 0.0)
-                var min_r = _post_bwd_reversals >= 1
-                var max_r = _post_fwd_reversals >= 1
-                var ins   = ""
-                if not min_r and not max_r:
-                    ins = "Reach both points\nMin: %d/1 | Max: %d/1" % [
-                        _post_bwd_reversals, _post_fwd_reversals
-                    ]
-                elif not min_r:
-                    ins = "Reach MIN point: %d/1" % _post_bwd_reversals
-                else:
-                    ins = "Reach MAX point: %d/1" % _post_fwd_reversals
-                arom_status.text = (
-					"Confirming AROM\nMin: %.1f° | Max: %.1f°\nRange: %.1f°\n\n%s"
-                    % [_arom_tmin, _arom_tmax, _arom_tmax - _arom_tmin, ins]
-                )
-
-            if _is_button_pressed:
-                if both:
-                    arom_status.modulate = Color.WHITE
-                    _on_arom_next_click()
+                _on_arom_next_click()
                 _is_button_pressed = false
 
 # ── PROM state machine — matches Unity PROMsceneHandler exactly ────────
@@ -305,7 +226,7 @@ func _run_prom_state_machine() -> void:
         PromState.INIT:
             prom_start_btn.visible   = false
             prom_next_btn.visible    = false
-            prom_curr_cursor.visible = false
+            prom_curr_cursor.visible = true
 
             if not _prom_run_once:
                 _prom_run_once = true
@@ -325,7 +246,6 @@ func _run_prom_state_machine() -> void:
                     int(GameData.prom_max - GameData.prom_min)]
                 )
 
-            # Pluto button starts PROM — matches Unity
             if _is_button_pressed:
                 _start_prom_assessment()
                 _is_button_pressed = false
@@ -341,36 +261,38 @@ func _run_prom_state_machine() -> void:
                 _prom_tmin = angle
             if angle > _prom_tmax:
                 _prom_tmax = angle
-            _update_prom_cursors(_prom_tmin, _prom_tmax)
 
             prom_status.text = (
-				"Prev PROM: %d : %d (%d°)\n\nPress PLUTO button to confirm PROM"
-                % [int(GameData.prom_min), int(GameData.prom_max),
-                int(GameData.prom_max - GameData.prom_min)]
+				"Min: %.1f° | Max: %.1f°\n\nPress PLUTO button to confirm PROM"
+                % [_prom_tmin, _prom_tmax]
             )
 
-            # Pluto button confirms — matches Unity
             if _is_button_pressed:
                 _on_prom_confirm()
                 _is_button_pressed = false
 
 # ── Button handlers ────────────────────────────────────────────────────
-func _on_arom_start_click() -> void:
-    # Matches Unity OnStartButtonClick
-    _arom_state         = AromState.ASSESS
-    _forward_limit      = PlutoComm.angle
-    _backward_limit     = PlutoComm.angle
-    _arom_tmin          = PlutoComm.angle
-    _arom_tmax          = PlutoComm.angle
-    _arom_last_angle    = PlutoComm.angle
-    _post_fwd_reversals = 0
-    _post_bwd_reversals = 0
+func _start_arom_assessment() -> void:
+    # Matches Unity startAssessment() exactly
+    _arom_state      = AromState.ASSESS
+    var start_angle  = PlutoComm.angle
+    _forward_limit   = start_angle
+    _backward_limit  = start_angle
+    _arom_tmin       = start_angle
+    _arom_tmax       = start_angle
+    _arom_last_angle = start_angle
+    _dir_threshold   = 2.0
     arom_start_btn.visible   = false
     arom_next_btn.visible    = true
     arom_curr_cursor.visible = true
 
+func _on_arom_start_click() -> void:
+    # START button also starts assessment — matches Unity OnStartButtonClick
+    _start_arom_assessment()
+
 func _on_arom_next_click() -> void:
-    # Matches Unity OnSaveClick + SelectpROM
+    # FINISH button / Pluto button in ASSESS → save AROM → go to PROM
+    # Matches Unity OnNextButtonClick → OnSaveClick → SelectpROM
     _arom_tmin = max(_arom_tmin, -_ang_limit)
     _arom_tmax = min(_arom_tmax,  _ang_limit)
     GameData.arom_min        = _arom_tmin
@@ -384,7 +306,6 @@ func _on_arom_next_click() -> void:
     _select_prom()
 
 func _on_prom_start_click() -> void:
-    # Not used — PROM uses Pluto button only
     _start_prom_assessment()
 
 func _start_prom_assessment() -> void:
@@ -396,7 +317,6 @@ func _start_prom_assessment() -> void:
     prom_curr_cursor.visible = true
 
 func _on_prom_next_click() -> void:
-    # Not used in main flow — PROM uses Pluto button only
     _on_prom_confirm()
 
 func _on_prom_confirm() -> void:
@@ -412,43 +332,21 @@ func _check_prom_limits() -> void:
             _prom_tmin > (GameData.arom_min + 5.0) or
             _prom_tmax < (GameData.arom_max - 5.0)
         )
-
     if condition:
-        # Invalid — restart PROM — matches Unity
         _prom_restarting         = true
         _prom_run_once           = false
         _prom_state              = PromState.INIT
         prom_curr_cursor.visible = false
-        prom_next_btn.visible    = false
         print("PROM invalid — restarting")
     else:
-        # Valid — save and proceed
         GameData.prom_min = _prom_tmin
         GameData.prom_max = _prom_tmax
         print("PROM saved: min=%.1f max=%.1f" % [GameData.prom_min, GameData.prom_max])
         get_tree().change_scene_to_file("res://scenes/AssistProfileScene.tscn")
 
 func _on_redo_arom_click() -> void:
-    if _arom_selected:
-        # Matches Unity — reloads entire scene
-        get_tree().reload_current_scene()
-    elif _prom_selected:
-        # Matches Unity PROMsceneHandler.OnRedoaromButtonClick
-        _prom_tmin               = 0.0
-        _prom_tmax               = 0.0
-        _prom_run_once           = false
-        _prom_restarting         = false
-        _prom_state              = PromState.INIT
-        prom_curr_cursor.visible = false
-        prom_next_btn.visible    = false
-        prom_start_btn.visible   = false
-        prom_status.modulate     = Color.WHITE
-        prom_status.text = (
-			"Prev PROM: %d : %d (%d°)\n\nPress PLUTO button to start"
-            % [int(GameData.prom_min), int(GameData.prom_max),
-            int(GameData.prom_max - GameData.prom_min)]
-        )
-        print("PROM restarted")
+    # Matches Unity — reloads entire scene
+    get_tree().reload_current_scene()
 
 # ── Tracking helpers ───────────────────────────────────────────────────
 func _track_arom() -> void:
@@ -464,17 +362,11 @@ func _track_arom() -> void:
     var range = _forward_limit - _backward_limit
     _dir_threshold = clamp(range * THRESHOLD_PERCENT, THRESHOLD_MIN, THRESHOLD_MAX)
 
-func _track_post_confirm(current_min: float, current_max: float) -> void:
-    var current = PlutoComm.angle
-    # Use locked points set when entering AROM_LOCKED state
-    if current <= _locked_min and _post_bwd_reversals < 1:
-        _post_bwd_reversals += 1
-    if current >= _locked_max and _post_fwd_reversals < 1:
-        _post_fwd_reversals += 1
-
 # ── Cursor helpers ─────────────────────────────────────────────────────
 func _update_arom_cursors(min_val: float, max_val: float) -> void:
-    var tw    = arom_track.size.x
+    var tw = arom_track.size.x
+    if tw == 0:
+        return
     var min_t = (min_val + _ang_limit) / (_ang_limit * 2.0)
     var max_t = (max_val + _ang_limit) / (_ang_limit * 2.0)
     arom_min_cursor.position.x = (
@@ -485,7 +377,9 @@ func _update_arom_cursors(min_val: float, max_val: float) -> void:
     )
 
 func _update_prom_cursors(min_val: float, max_val: float) -> void:
-    var tw    = prom_track.size.x
+    var tw = prom_track.size.x
+    if tw == 0:
+        return
     var min_t = (min_val + _ang_limit) / (_ang_limit * 2.0)
     var max_t = (max_val + _ang_limit) / (_ang_limit * 2.0)
     prom_min_cursor.position.x = (
@@ -498,13 +392,17 @@ func _update_prom_cursors(min_val: float, max_val: float) -> void:
 func _update_curr_cursor(angle: float) -> void:
     if _arom_selected and arom_curr_cursor.visible:
         var tw = arom_track.size.x
-        var t  = (angle + _ang_limit) / (_ang_limit * 2.0)
+        if tw == 0:
+            return
+        var t = (angle + _ang_limit) / (_ang_limit * 2.0)
         arom_curr_cursor.position.x = (
             arom_track.position.x + clamp(t, 0.0, 1.0) * tw - arom_curr_cursor.size.x / 2.0
         )
     if _prom_selected and prom_curr_cursor.visible:
         var tw = prom_track.size.x
-        var t  = (angle + _ang_limit) / (_ang_limit * 2.0)
+        if tw == 0:
+            return
+        var t = (angle + _ang_limit) / (_ang_limit * 2.0)
         prom_curr_cursor.position.x = (
             prom_track.position.x + clamp(t, 0.0, 1.0) * tw - prom_curr_cursor.size.x / 2.0
         )

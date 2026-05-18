@@ -1,9 +1,9 @@
 Label
 Panel
-Button
-HBoxContainer
 Control
+Button
 ColorRect
+HBoxContainer
 GridContainer
 Container
 VBoxContainer

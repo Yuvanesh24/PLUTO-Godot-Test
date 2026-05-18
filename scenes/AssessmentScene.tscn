@@ -12,8 +12,8 @@ corner_radius_bottom_left = 8
 [node name="AssessmentScene" type="Control" unique_id=125083249]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 804.0
+offset_bottom = 600.0
 script = ExtResource("1_3q2po")
 
 [node name="BGColor" type="ColorRect" parent="." unique_id=96149233]
